@@ -39,34 +39,23 @@
         <label class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="날짜 또는 파일명 검색"></label>
       </section>
 
-      <section id="board-grid" class="board-grid">
-        <div class="empty-state">
-          <div class="empty-icon">✦</div>
-          <h3>아직 공개된 캐스팅 보드가 없어요.</h3>
-          <p>관리자가 완성된 JPG를 게시하면 이곳에 표시됩니다.</p>
-        </div>
+      <section class="calendar-panel">
+        <div class="calendar-heading"><button id="month-prev" class="button button-quiet" type="button" aria-label="이전 달">‹</button><h3 id="calendar-month"></h3><button id="month-next" class="button button-quiet" type="button" aria-label="다음 달">›</button></div>
+        <div class="calendar-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div id="calendar-grid" class="calendar-grid"><p class="muted">공개된 공연 날짜를 불러오는 중...</p></div>
+        <p class="calendar-hint">금색 표시가 있는 날짜를 누르면 캐스팅 보드를 볼 수 있어요.</p>
       </section>
 
       <section id="admin-panel" class="admin-panel hidden">
-        <div class="section-heading">
-          <div><p class="eyebrow">ADMIN</p><h2>관리자 영역</h2></div>
-          <span class="admin-label">ADMIN ACCESS</span>
-        </div>
-        <div class="casting-editor">
-          <div class="editor-fields">
-            <label>공연 날짜<input id="show-date" type="date" required></label>
-            <label>공연 회차 / 메모<input id="performance-label" type="text" placeholder="예: 19:30"></label>
-          </div>
-          <div id="cast-selects" class="cast-selects"><p class="muted">배우와 배역을 불러오는 중...</p></div>
-          <div class="editor-actions">
-            <button id="preview-board" class="button button-quiet" type="button">미리보기</button>
-            <button id="publish-board" class="button button-primary" type="button">캐스팅 보드 생성 · 공개</button>
-          </div>
-          <p id="editor-message" class="form-message" aria-live="polite"></p>
-          <div class="preview-wrap"><canvas id="board-canvas" width="2000" height="1200"></canvas></div>
-        </div>
+        <div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>캐스팅 일괄 편집</h2></div><span class="admin-label">ADMIN ACCESS</span></div>
+        <p class="admin-help">엑셀에서 날짜와 배우 이름을 복사해 표에 붙여넣을 수도 있어요. 날짜 1칸 + 배역 6칸 순서입니다.</p>
+        <div class="sheet-toolbar"><button id="add-row" class="button button-quiet" type="button">＋ 날짜 행 추가</button><button id="paste-help" class="button button-quiet" type="button">엑셀 붙여넣기 안내</button><button id="publish-all" class="button button-primary" type="button">전체 날짜 저장 · 공개</button></div>
+        <div class="sheet-wrap"><table class="bulk-sheet"><thead><tr><th>공연 날짜</th><th>회차/메모</th><th>최인하</th><th>길모현</th><th>백경감</th><th>이창환</th><th>코러스1</th><th>코러스2</th><th></th></tr></thead><tbody id="bulk-rows"></tbody></table></div>
+        <p id="editor-message" class="form-message" aria-live="polite"></p>
+        <div class="preview-wrap"><canvas id="board-canvas" width="2000" height="1200"></canvas></div>
       </section>
     </main>
+    <dialog id="board-dialog" class="board-dialog"><button id="board-dialog-close" class="dialog-close" type="button" aria-label="닫기">×</button><p id="dialog-date" class="eyebrow"></p><img id="dialog-board-image" alt="선택한 날짜의 캐스팅 보드"><a id="dialog-download" class="button button-primary" download>JPG 다운로드</a></dialog>
     <footer><span>UNDER MOONBOW CASTING BOARD</span><span>© CAST ARCHIVE</span></footer>
   </div>
 
