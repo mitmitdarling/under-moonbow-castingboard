@@ -16,3 +16,6 @@
 .topbar .brand-logo img{display:block;width:100%;max-height:135px;object-fit:contain}
 .topbar .top-actions{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 @media(max-width:700px){.topbar{min-height:112px;padding:14px 94px}.topbar .brand-logo{width:min(50%,140px)}.topbar .brand-logo img{max-height:90px}.topbar .top-actions{right:0}.topbar .top-actions .button{font-size:10px;padding:8px}}
+
+/* Calendar-only public view: hide archive title and search toolbar */
+main > .toolbar{display:none!important}
