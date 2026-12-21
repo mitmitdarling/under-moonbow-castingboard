@@ -43,3 +43,16 @@ main > .toolbar{display:none!important}
 .manage-board-row span{font-size:13px;color:var(--text)}
 .manage-board-row .button{padding:6px 12px;color:#e6a0a0;border-color:#5a3538}
 .manage-board-row .button:disabled{opacity:.5}
+
+/* Compact mobile calendar: approximately two-thirds of the previous cell height */
+@media(max-width:700px){
+  .calendar-panel{padding:10px}
+  .calendar-heading{margin-bottom:8px}
+  .calendar-weekdays span{padding:4px 0}
+  .calendar-grid{gap:4px}
+  .calendar-day{min-height:74px;padding:5px 2px 4px;gap:4px;border-radius:7px}
+  .day-number{font-size:12px;padding:1px 0 3px}
+  .day-performances{gap:3px}
+  .day-time{font-size:8px;padding:3px 1px;line-height:1.15}
+  .calendar-hint{margin-top:8px;font-size:10px}
+}
