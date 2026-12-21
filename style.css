@@ -19,3 +19,19 @@
 
 /* Calendar-only public view: hide archive title and search toolbar */
 main > .toolbar{display:none!important}
+
+/* Tall calendar cells with date at the top */
+:root{--accent:#ffffff}
+.eyebrow{color:#fff}
+.calendar-panel{background:var(--panel)}
+.calendar-grid{align-items:stretch;gap:7px}
+.calendar-day{min-height:156px;height:auto;align-items:stretch;justify-content:flex-start;padding:10px 7px 8px;border-radius:8px;gap:9px;background:#111318;color:var(--text);text-align:left}
+.calendar-day.blank{visibility:hidden}
+.day-number{display:block;text-align:center;font-size:16px;line-height:1.2;font-weight:500;padding:2px 0 7px}
+.calendar-day.has-board{border-color:#555b65;background:#171a20;color:var(--text)}
+.day-performances{display:flex;flex-direction:column;gap:5px;width:100%}
+.day-time{display:block;width:100%;border:0;border-radius:5px;background:#30343d;color:#fff;padding:5px 3px;font:inherit;font-size:clamp(9px,1vw,12px);line-height:1.25;cursor:pointer;text-align:center}
+.day-time:hover{background:#4a505b}
+.calendar-day.has-board:hover{background:#1d2128;transform:none}
+.calendar-heading .button{color:#fff}
+@media(max-width:700px){.calendar-panel{padding:12px}.calendar-grid{gap:4px}.calendar-day{min-height:112px;padding:7px 3px 5px;gap:6px}.day-number{font-size:13px;padding-bottom:4px}.day-performances{gap:4px}.day-time{font-size:9px;padding:5px 1px;overflow-wrap:anywhere}.calendar-weekdays span{font-size:11px;padding:6px 0}}
