@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261222-openimage"></script>
+  <script defer src="app.js?v=20261222-x-jpeg-only"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -48,7 +48,7 @@
         <div class="layout-toolbar"><button id="layout-edit" class="button button-quiet" type="button">사진 위치·크기 직접 조정</button><button id="layout-reset" class="button button-quiet" type="button">기준 배치로 초기화</button><span id="layout-hint" class="muted">사진을 드래그해 이동하고 오른쪽 아래 모서리로 크기를 조절하세요.</span></div><div class="preview-wrap layout-preview"><canvas id="board-canvas" width="2000" height="1200"></canvas><div id="layout-overlay" class="layout-overlay hidden"></div></div><p class="layout-quality-note">배치 조정은 화면 미리보기에서 진행하며, 최종 저장 시 원본 사진을 다시 불러와 2000 × 1200px로 합성합니다.</p>
       </section>
     </main>
-    <dialog id="board-dialog" class="board-dialog"><button id="board-dialog-close" class="dialog-close" type="button" aria-label="닫기">×</button><p id="dialog-date" class="eyebrow"></p><img id="dialog-board-image" alt="선택한 날짜의 캐스팅 보드"><a id="dialog-download" class="button button-primary" target="_blank" rel="noopener">이미지 열기 · 길게 눌러 저장</a></dialog>
+    <dialog id="board-dialog" class="board-dialog"><button id="board-dialog-close" class="dialog-close" type="button" aria-label="닫기">×</button><p id="dialog-date" class="eyebrow"></p><img id="dialog-board-image" alt="선택한 날짜의 캐스팅 보드"><button id="dialog-x-save" class="button button-primary hidden" type="button">JPEG 저장</button></dialog>
     <footer><span>UNDER MOONBOW CASTING BOARD</span><span>© CAST ARCHIVE</span></footer>
   </div>
 
