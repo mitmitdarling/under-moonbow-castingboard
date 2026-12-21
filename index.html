@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261222-timedcalendar"></script>
+  <script defer src="app.js?v=20261222-deleteboards"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -44,6 +44,7 @@
         <div class="sheet-toolbar"><button id="add-row" class="button button-quiet" type="button">＋ 날짜 행 추가</button><button id="paste-help" class="button button-quiet" type="button">엑셀 붙여넣기 안내</button><button id="publish-all" class="button button-primary" type="button">전체 날짜 저장 · 공개</button></div>
         <div class="sheet-wrap"><table class="bulk-sheet"><thead><tr><th>공연 날짜</th><th>공연 시간</th><th>회차/메모</th><th>최인하</th><th>길모현</th><th>백경감</th><th>이창환</th><th>코러스1</th><th>코러스2</th><th></th></tr></thead><tbody id="bulk-rows"></tbody></table></div>
         <p id="editor-message" class="form-message" aria-live="polite"></p>
+        <div class="manage-section"><h3>저장된 캐스팅 보드 관리</h3><p class="admin-help">잘못 등록한 회차는 여기서 삭제할 수 있어요. 삭제하면 이미지와 해당 회차의 배역 데이터도 함께 삭제됩니다.</p><div id="manage-boards" class="manage-boards"></div></div>
         <div class="layout-toolbar"><button id="layout-edit" class="button button-quiet" type="button">사진 위치·크기 직접 조정</button><button id="layout-reset" class="button button-quiet" type="button">기준 배치로 초기화</button><span id="layout-hint" class="muted">사진을 드래그해 이동하고 오른쪽 아래 모서리로 크기를 조절하세요.</span></div><div class="preview-wrap layout-preview"><canvas id="board-canvas" width="2000" height="1200"></canvas><div id="layout-overlay" class="layout-overlay hidden"></div></div><p class="layout-quality-note">배치 조정은 화면 미리보기에서 진행하며, 최종 저장 시 원본 사진을 다시 불러와 2000 × 1200px로 합성합니다.</p>
       </section>
     </main>
