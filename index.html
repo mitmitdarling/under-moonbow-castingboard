@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>UNDER MOONBOW | CASTING BOARD</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">U</span><span>UNDER MOONBOW <small>CASTING BOARD</small></span></a>
+      <div class="top-actions">
+        <span id="connection-status" class="status-pill">연결 설정 필요</span>
+        <button id="login-open" class="button button-quiet">관리자 로그인</button>
+        <button id="logout-button" class="button button-quiet hidden">로그아웃</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PRODUCTION TOOL</p>
+          <h1>오늘의 캐스팅을<br><em>한 장의 보드로.</em></h1>
+          <p class="hero-copy">날짜별 공연 캐스팅을 확인하고 완성된 캐스팅 보드를 다운로드하세요.</p>
+        </div>
+        <div class="hero-stamp"><span>UM</span><small>CAST<br>ARCHIVE</small></div>
+      </section>
+
+      <section class="toolbar">
+        <div>
+          <p class="eyebrow">CAST ARCHIVE</p>
+          <h2>캐스팅 보드</h2>
+        </div>
+        <label class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="날짜 또는 파일명 검색"></label>
+      </section>
+
+      <section id="board-grid" class="board-grid">
+        <div class="empty-state">
+          <div class="empty-icon">✦</div>
+          <h3>아직 공개된 캐스팅 보드가 없어요.</h3>
+          <p>관리자가 완성된 JPG를 게시하면 이곳에 표시됩니다.</p>
+        </div>
+      </section>
+
+      <section id="admin-panel" class="admin-panel hidden">
+        <div class="section-heading">
+          <div><p class="eyebrow">ADMIN</p><h2>관리자 영역</h2></div>
+          <span class="admin-label">ADMIN ACCESS</span>
+        </div>
+        <div class="admin-note">
+          <strong>관리자 로그인 확인 완료</strong>
+          <p>다음 개발 단계에서 배우·배역 관리, 날짜별 캐스팅 편집, 템플릿 미리보기와 JPG 생성 기능을 연결합니다.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>UNDER MOONBOW CASTING BOARD</span><span>© CAST ARCHIVE</span></footer>
+  </div>
+
+  <dialog id="login-dialog" class="login-dialog">
+    <form id="login-form" method="dialog">
+      <button type="button" id="login-close" class="dialog-close" aria-label="닫기">×</button>
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h2>관리자 로그인</h2>
+      <p class="muted">관리자 계정으로 로그인해 주세요.</p>
+      <label>이메일<input id="email-input" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+      <label>비밀번호<input id="password-input" type="password" autocomplete="current-password" required placeholder="비밀번호"></label>
+      <p id="login-message" class="form-message" aria-live="polite"></p>
+      <button class="button button-primary button-wide" type="submit">로그인</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
