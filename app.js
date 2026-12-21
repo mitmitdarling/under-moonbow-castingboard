@@ -27,7 +27,7 @@
     const grid = $("board-grid");
     if (!supabase) return;
     const { data, error } = await supabase.storage
-      .from("published-boards")
+      .from("under-moonbow-published-boards")
       .list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
 
     if (error) {
@@ -49,7 +49,7 @@
     }
 
     grid.innerHTML = filtered.map(item => {
-      const { data: urlData } = supabase.storage.from("published-boards").getPublicUrl(item.name);
+      const { data: urlData } = supabase.storage.from("under-moonbow-published-boards").getPublicUrl(item.name);
       const url = urlData.publicUrl;
       const title = safeDate(item.name);
       return `<article class="board-card">
