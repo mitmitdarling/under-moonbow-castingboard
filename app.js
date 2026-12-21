@@ -27,7 +27,7 @@ async function loadEditor(){
  signedImage("background.jpg")]);
  const w=results[0],a=results[1],r=results[2]; if(w.error)throw w.error;if(a.error)throw a.error;if(r.error)throw r.error;
  workId=w.data?.id;actors=a.data||[];roles=r.data||[];bgImage=results[3];if(!workId)throw Error("작품 UNDER MOONBOW를 찾지 못했어요.");
- $("cast-selects").innerHTML=roles.map(role=>'<label>'+esc(role.name)+'<select data-role="'+role.id+'"><option value="">배우 선택</option>'+actors.map(actor=>'<option value="'+actor.id+'">'+esc(actor.name)+'</option>').join("")+'</select></label>').join("");
+ $("cast-selects").innerHTML='<div class="cast-sheet-wrap"><table class="cast-sheet"><thead><tr><th>배역</th><th>캐스팅 배우</th></tr></thead><tbody>'+roles.map((role,i)=>'<tr><th scope="row"><span class="cast-row-number">'+String(i+1).padStart(2,"0")+'</span>'+esc(role.name)+'</th><td><select aria-label="'+esc(role.name)+' 배우 선택" data-role="'+role.id+'"><option value="">배우 선택</option>'+actors.map(actor=>'<option value="'+actor.id+'">'+esc(actor.name)+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table></div>';
  $("editor-message").textContent="배역별 배우를 선택하고 미리보기를 눌러주세요.";await preview();
  }catch(e){$("editor-message").textContent="초기화 실패: "+e.message;}
 }
