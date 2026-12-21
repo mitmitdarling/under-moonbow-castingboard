@@ -27,18 +27,18 @@ async function loadEditor(){
  signedImage("background.jpg")]);
  const w=results[0],a=results[1],r=results[2]; if(w.error)throw w.error;if(a.error)throw a.error;if(r.error)throw r.error;
  workId=w.data?.id;actors=a.data||[];roles=r.data||[];bgImage=results[3];if(!workId)throw Error("작품 UNDER MOONBOW를 찾지 못했어요.");
- $("cast-selects").innerHTML='<div class="cast-sheet-wrap"><table class="cast-sheet"><thead><tr><th>배역</th><th>캐스팅 배우</th></tr></thead><tbody>'+roles.map((role,i)=>'<tr><th scope="row"><span class="cast-row-number">'+String(i+1).padStart(2,"0")+'</span>'+esc(role.name)+'</th><td><select aria-label="'+esc(role.name)+' 배우 선택" data-role="'+role.id+'"><option value="">배우 선택</option>'+actors.map(actor=>'<option value="'+actor.id+'">'+esc(actor.name)+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table></div>';
+ $("cast-selects").innerHTML='<datalist id="actor-name-options">'+actors.map(actor=>'<option value="'+esc(actor.name)+'"></option>').join("")+'</datalist><div class="cast-sheet-wrap"><table class="cast-sheet"><thead><tr><th>배역</th><th>캐스팅 배우 이름 입력</th></tr></thead><tbody>'+roles.map((role,i)=>'<tr><th scope="row"><span class="cast-row-number">'+String(i+1).padStart(2,"0")+'</span>'+esc(role.name)+'</th><td><input class="actor-name-input" type="text" list="actor-name-options" autocomplete="off" placeholder="배우 이름 입력" aria-label="'+esc(role.name)+' 배우 이름" data-role="'+role.id+'"></td></tr>').join("")+'</tbody></table></div>';
  $("editor-message").textContent="배역별 배우를 선택하고 미리보기를 눌러주세요.";await preview();
  }catch(e){$("editor-message").textContent="초기화 실패: "+e.message;}
 }
 async function preview(){
  if(!bgImage)return;const c=$("board-canvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,2000,1200);fit(ctx,bgImage,0,0,2000,1200);
- const ss=[...$("cast-selects").querySelectorAll("select")], boxes=[[848,123,251,286],[1153,123,251,286],[706,487,188,207],[924,487,188,207],[1141,487,188,207],[1358,487,188,207]];
- for(let i=0;i<Math.min(ss.length,boxes.length);i++){const actor=actors.find(a=>a.id===ss[i].value);if(actor){const im=await signedImage(actor.photo_path),b=boxes[i];fit(ctx,im,...b);}}
+ const ss=[...$("cast-selects").querySelectorAll(".actor-name-input")], boxes=[[848,123,251,286],[1153,123,251,286],[706,487,188,207],[924,487,188,207],[1141,487,188,207],[1358,487,188,207]];
+ for(let i=0;i<Math.min(ss.length,boxes.length);i++){const actor=actors.find(a=>a.name.trim().toLowerCase()===ss[i].value.trim().toLowerCase());if(actor){const im=await signedImage(actor.photo_path),b=boxes[i];fit(ctx,im,...b);}}
 }
 async function publish(){
- const date=$("show-date").value,label=$("performance-label").value.trim(),ss=[...$("cast-selects").querySelectorAll("select")],msg=$("editor-message");
- if(!date){msg.textContent="공연 날짜를 선택해 주세요.";return;}if(ss.some(s=>!s.value)){msg.textContent="모든 배역의 배우를 선택해 주세요.";return;}
+ const date=$("show-date").value,label=$("performance-label").value.trim(),ss=[...$("cast-selects").querySelectorAll(".actor-name-input")],msg=$("editor-message");
+ if(!date){msg.textContent="공연 날짜를 선택해 주세요.";return;}if(ss.some(s=>!s.value.trim())){msg.textContent="모든 배역에 배우 이름을 입력해 주세요.";return;}const chosen=ss.map(s=>actors.find(a=>a.name.trim().toLowerCase()===s.value.trim().toLowerCase()));if(chosen.some(a=>!a)){msg.textContent="배우 목록에 없는 이름이 있어요. 자동완성 목록에서 등록된 배우를 선택하거나 정확히 입력해 주세요.";return;}
  msg.textContent="보드 생성 및 게시 중...";
  try{
  await preview();const blob=await new Promise(ok=>$("board-canvas").toBlob(ok,"image/jpeg",.94));if(!blob)throw Error("JPG 생성 실패");
@@ -46,7 +46,7 @@ async function publish(){
  const {data:old,error:fe}=await supabase.from("schedules").select("id").eq("work_id",workId).eq("show_date",date).maybeSingle();if(fe)throw fe;let sid;
  if(old){sid=old.id;const {error:de}=await supabase.from("schedule_cast").delete().eq("schedule_id",sid);if(de)throw de;const {error:ue}=await supabase.from("schedules").update({performance_label:label||null}).eq("id",sid);if(ue)throw ue;}
  else{const {data,error:ie}=await supabase.from("schedules").insert({work_id:workId,show_date:date,performance_label:label||null}).select("id").single();if(error)throw error;sid=data.id;}
- const {error:ce}=await supabase.from("schedule_cast").insert(ss.map(s=>({schedule_id:sid,role_id:s.dataset.role,actor_id:s.value})));if(ce)throw ce;
+ const {error:ce}=await supabase.from("schedule_cast").insert(ss.map((s,i)=>({schedule_id:sid,role_id:s.dataset.role,actor_id:chosen[i].id})));if(ce)throw ce;
  msg.textContent="게시 완료! 공개 페이지에 반영됐어요.";await renderBoards();toast(date+" 캐스팅 보드를 공개했어요.");
  }catch(e){msg.textContent="게시 실패: "+e.message;}
 }
