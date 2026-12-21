@@ -52,9 +52,18 @@
           <div><p class="eyebrow">ADMIN</p><h2>관리자 영역</h2></div>
           <span class="admin-label">ADMIN ACCESS</span>
         </div>
-        <div class="admin-note">
-          <strong>관리자 로그인 확인 완료</strong>
-          <p>다음 개발 단계에서 배우·배역 관리, 날짜별 캐스팅 편집, 템플릿 미리보기와 JPG 생성 기능을 연결합니다.</p>
+        <div class="casting-editor">
+          <div class="editor-fields">
+            <label>공연 날짜<input id="show-date" type="date" required></label>
+            <label>공연 회차 / 메모<input id="performance-label" type="text" placeholder="예: 19:30"></label>
+          </div>
+          <div id="cast-selects" class="cast-selects"><p class="muted">배우와 배역을 불러오는 중...</p></div>
+          <div class="editor-actions">
+            <button id="preview-board" class="button button-quiet" type="button">미리보기</button>
+            <button id="publish-board" class="button button-primary" type="button">캐스팅 보드 생성 · 공개</button>
+          </div>
+          <p id="editor-message" class="form-message" aria-live="polite"></p>
+          <div class="preview-wrap"><canvas id="board-canvas" width="2000" height="1200"></canvas></div>
         </div>
       </section>
     </main>
