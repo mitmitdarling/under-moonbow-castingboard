@@ -17,6 +17,6 @@ begin
   where not exists(select 1 from public.actors a where a.work_id=v_work and a.name=x.name);
   insert into public.casting_roles(work_id,name,sort_order)
   select v_work,x.name,x.sort_order
-  from (values ('CAST 01',1),('CAST 02',2),('CAST 03',3),('CAST 04',4),('CAST 05',5),('CAST 06',6)) as x(name,sort_order)
+  from (values ('최인하',1),('길모현',2),('백경감',3),('이창환',4),('코러스1',5),('코러스2',6)) as x(name,sort_order)
   where not exists(select 1 from public.casting_roles r where r.work_id=v_work and r.sort_order=x.sort_order);
 end $$;
