@@ -1,7 +1,7 @@
 (() => {
 const $=id=>document.getElementById(id), config=window.SUPABASE_CONFIG||{}, isAdminEntry=new URLSearchParams(location.search).get("admin")==="1";
 let supabase=null, actors=[], roles=[], workId=null, bgImage=null, toastTimer, boardDates=[], monthCursor=new Date();monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),1);
-const IMG="under-moonbow-image", OUT="published-boards";
+const IMG="under-moonbow-image", OUT="under-moonbow-published-boards";
 const DEFAULT_BOXES=[[1061,154,313,357],[1442,154,313,357],[883,609,236,257],[1155,609,236,257],[1426,609,236,257],[1698,609,236,257]];
 let boxes=(()=>{try{const v=JSON.parse(localStorage.getItem("um-cast-layout-v2"));return Array.isArray(v)&&v.length===6?v:DEFAULT_BOXES.map(x=>x.slice());}catch{return DEFAULT_BOXES.map(x=>x.slice());}})(), layoutEditing=false, dragState=null;
 const toast=m=>{ $("toast").textContent=m; $("toast").classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("visible"),3200);};
