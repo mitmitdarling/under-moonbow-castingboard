@@ -61,3 +61,8 @@ main > .toolbar{display:none!important}
 .calendar-day.today .day-number{font-weight:800;color:#fff}
 
 .calendar-heading button:disabled{opacity:.22;cursor:not-allowed;border-color:transparent}
+
+/* Subtle divider between the centered logo and calendar */
+.topbar{margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid #555960}
+.calendar-panel{margin-top:0}
+@media(max-width:700px){.topbar{margin-bottom:18px;padding-bottom:18px}.calendar-panel{margin-top:0}}
