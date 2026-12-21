@@ -5,6 +5,7 @@
     !config.url.startsWith("YOUR_") && !config.anonKey.startsWith("YOUR_");
   let supabase = null;
   let toastTimer;
+  const isAdminEntry = new URLSearchParams(window.location.search).get("admin") === "1";
 
   const showToast = (message) => {
     $("toast").textContent = message;
@@ -69,10 +70,10 @@
 
   const refreshSession = async (session) => {
     const loggedIn = !!session;
-    $("login-open").classList.toggle("hidden", loggedIn);
+    $("login-open").classList.toggle("hidden", loggedIn || !isAdminEntry);
     $("logout-button").classList.toggle("hidden", !loggedIn);
     $("admin-panel").classList.add("hidden");
-    if (!loggedIn || !supabase) return;
+    if (!loggedIn || !supabase || !isAdminEntry) return;
 
     const { data, error } = await supabase.rpc("is_admin");
     if (error) {
