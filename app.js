@@ -1,65 +1,23 @@
 (() => {
 const $=id=>document.getElementById(id), config=window.SUPABASE_CONFIG||{}, isAdminEntry=new URLSearchParams(location.search).get("admin")==="1";
-let supabase=null, actors=[], roles=[], workId=null, bgImage=null, toastTimer;
+let supabase=null, actors=[], roles=[], workId=null, bgImage=null, toastTimer, boardDates=[], monthCursor=new Date();monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),1);
 const IMG="under-moonbow-image", OUT="under-moonbow-published-boards";
-const toast=m=>{ $("toast").textContent=m; $("toast").classList.add("visible"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").classList.remove("visible"),3200); };
+const toast=m=>{ $("toast").textContent=m; $("toast").classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("visible"),3200);};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateOf=n=>(n.match(/\d{4}-\d{2}-\d{2}/)||[])[0]||"날짜 미등록";
-async function renderBoards(){
- if(!supabase)return; const grid=$("board-grid");
- const {data,error}=await supabase.storage.from(OUT).list("",{limit:100,sortBy:{column:"name",order:"desc"}});
- if(error){grid.innerHTML='<div class="empty-state"><h3>캐스팅 보드를 불러오지 못했어요.</h3></div>';return;}
- const q=$("search-input").value.trim().toLowerCase(), items=(data||[]).filter(x=>x.name&&/\.(jpg|jpeg)$/i.test(x.name)&& (x.name+" "+dateOf(x.name)).toLowerCase().includes(q));
- if(!items.length){grid.innerHTML='<div class="empty-state"><div class="empty-icon">✦</div><h3>아직 공개된 캐스팅 보드가 없어요.</h3><p>관리자가 완성된 캐스팅 보드를 게시하면 이곳에 표시됩니다.</p></div>';return;}
- grid.innerHTML=items.map(x=>{const url=supabase.storage.from(OUT).getPublicUrl(x.name).data.publicUrl;return '<article class="board-card"><a class="board-image-link" href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="'+esc(x.name)+'"></a><div class="board-meta"><div><p class="eyebrow">TODAY\'S CAST</p><h3>'+esc(dateOf(x.name))+'</h3><p class="file-name">'+esc(x.name)+'</p></div><a class="download-link" href="'+url+'" download="'+esc(x.name)+'">↓</a></div></article>';}).join("");
-}
-async function signedImage(path){
- const {data,error}=await supabase.storage.from(IMG).createSignedUrl(path,3600);if(error)throw error;
- return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=data.signedUrl;});
-}
+const dateOf=n=>(n.match(/\d{4}-\d{2}-\d{2}/)||[])[0]||"";
+function openBoard(date){const item=boardDates.find(x=>x.date===date);if(!item)return;const url=supabase.storage.from(OUT).getPublicUrl(item.name).data.publicUrl;$("dialog-date").textContent=date;$("dialog-board-image").src=url;$("dialog-download").href=url;$("dialog-download").download=item.name;$("board-dialog").showModal();}
+function renderCalendar(){const y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();$("calendar-month").textContent=y+"년 "+(m+1)+"월";let out="";for(let i=0;i<first;i++)out+='<span class="calendar-day blank"></span>';for(let d=1;d<=last;d++){const date=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),has=boardDates.some(x=>x.date===date);out+=has?'<button type="button" class="calendar-day has-board" data-date="'+date+'"><span>'+d+'</span><i>CAST</i></button>':'<span class="calendar-day"><span>'+d+'</span></span>';} $("calendar-grid").innerHTML=out||'<p class="muted">날짜가 없어요.</p>'; }
+async function renderBoards(){if(!supabase)return;const {data,error}=await supabase.storage.from(OUT).list("",{limit:500,sortBy:{column:"name",order:"desc"}});if(error){$("calendar-grid").innerHTML='<p class="muted">달력을 불러오지 못했어요: '+esc(error.message)+'</p>';return;}boardDates=(data||[]).filter(x=>x.name&&/^\d{4}-\d{2}-\d{2}\.jpe?g$/i.test(x.name)).map(x=>({name:x.name,date:dateOf(x.name)}));renderCalendar();}
+async function signedImage(path){const {data,error}=await supabase.storage.from(IMG).createSignedUrl(path,3600);if(error)throw error;return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=data.signedUrl;});}
 function fit(ctx,im,x,y,w,h){const s=Math.min(w/im.width,h/im.height),dw=im.width*s,dh=im.height*s;ctx.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
-async function loadEditor(){
- try{
- const results=await Promise.all([
- supabase.from("works").select("id,title").eq("title","UNDER MOONBOW").limit(1).maybeSingle(),
- supabase.from("actors").select("id,name,photo_path").order("name"),
- supabase.from("casting_roles").select("id,name,sort_order").order("sort_order"),
- signedImage("background.jpg")]);
- const w=results[0],a=results[1],r=results[2]; if(w.error)throw w.error;if(a.error)throw a.error;if(r.error)throw r.error;
- workId=w.data?.id;actors=a.data||[];roles=r.data||[];bgImage=results[3];if(!workId)throw Error("작품 UNDER MOONBOW를 찾지 못했어요.");
- $("cast-selects").innerHTML='<datalist id="actor-name-options">'+actors.map(actor=>'<option value="'+esc(actor.name)+'"></option>').join("")+'</datalist><div class="cast-sheet-wrap"><table class="cast-sheet"><thead><tr><th>배역</th><th>캐스팅 배우 이름 입력</th></tr></thead><tbody>'+roles.map((role,i)=>'<tr><th scope="row"><span class="cast-row-number">'+String(i+1).padStart(2,"0")+'</span>'+esc(role.name)+'</th><td><input class="actor-name-input" type="text" list="actor-name-options" autocomplete="off" placeholder="배우 이름 입력" aria-label="'+esc(role.name)+' 배우 이름" data-role="'+role.id+'"></td></tr>').join("")+'</tbody></table></div>';
- $("editor-message").textContent="배역별 배우를 선택하고 미리보기를 눌러주세요.";await preview();
- }catch(e){$("editor-message").textContent="초기화 실패: "+e.message;}
-}
-async function preview(){
- if(!bgImage)return;const c=$("board-canvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,2000,1200);fit(ctx,bgImage,0,0,2000,1200);
- const ss=[...$("cast-selects").querySelectorAll(".actor-name-input")], boxes=[[848,123,251,286],[1153,123,251,286],[706,487,188,207],[924,487,188,207],[1141,487,188,207],[1358,487,188,207]];
- for(let i=0;i<Math.min(ss.length,boxes.length);i++){const actor=actors.find(a=>a.name.trim().toLowerCase()===ss[i].value.trim().toLowerCase());if(actor){const im=await signedImage(actor.photo_path),b=boxes[i];fit(ctx,im,...b);}}
-}
-async function publish(){
- const date=$("show-date").value,label=$("performance-label").value.trim(),ss=[...$("cast-selects").querySelectorAll(".actor-name-input")],msg=$("editor-message");
- if(!date){msg.textContent="공연 날짜를 선택해 주세요.";return;}if(ss.some(s=>!s.value.trim())){msg.textContent="모든 배역에 배우 이름을 입력해 주세요.";return;}const chosen=ss.map(s=>actors.find(a=>a.name.trim().toLowerCase()===s.value.trim().toLowerCase()));if(chosen.some(a=>!a)){msg.textContent="배우 목록에 없는 이름이 있어요. 자동완성 목록에서 등록된 배우를 선택하거나 정확히 입력해 주세요.";return;}
- msg.textContent="보드 생성 및 게시 중...";
- try{
- await preview();const blob=await new Promise(ok=>$("board-canvas").toBlob(ok,"image/jpeg",.94));if(!blob)throw Error("JPG 생성 실패");
- const {error:up}=await supabase.storage.from(OUT).upload(date+".jpg",blob,{contentType:"image/jpeg",upsert:true});if(up)throw up;
- const {data:old,error:fe}=await supabase.from("schedules").select("id").eq("work_id",workId).eq("show_date",date).maybeSingle();if(fe)throw fe;let sid;
- if(old){sid=old.id;const {error:de}=await supabase.from("schedule_cast").delete().eq("schedule_id",sid);if(de)throw de;const {error:ue}=await supabase.from("schedules").update({performance_label:label||null}).eq("id",sid);if(ue)throw ue;}
- else{const {data,error:ie}=await supabase.from("schedules").insert({work_id:workId,show_date:date,performance_label:label||null}).select("id").single();if(error)throw error;sid=data.id;}
- const {error:ce}=await supabase.from("schedule_cast").insert(ss.map((s,i)=>({schedule_id:sid,role_id:s.dataset.role,actor_id:chosen[i].id})));if(ce)throw ce;
- msg.textContent="게시 완료! 공개 페이지에 반영됐어요.";await renderBoards();toast(date+" 캐스팅 보드를 공개했어요.");
- }catch(e){msg.textContent="게시 실패: "+e.message;}
-}
-async function sessionChanged(session){
- const logged=!!session;$("login-open").classList.toggle("hidden",logged||!isAdminEntry);$("logout-button").classList.toggle("hidden",!logged||!isAdminEntry);$("admin-panel").classList.add("hidden");
- if(!logged||!isAdminEntry)return;const {data,error}=await supabase.rpc("is_admin");if(error){toast("관리자 권한 확인 실패");return;}if(data===true){$("admin-panel").classList.remove("hidden");await loadEditor();}else toast("관리자 권한이 없습니다.");
-}
-async function init(){
- if(!config.url||!config.anonKey||!window.supabase?.createClient){toast("Supabase 설정을 확인해 주세요.");return;}
- supabase=window.supabase.createClient(config.url,config.anonKey);await renderBoards();const {data:{session}}=await supabase.auth.getSession();await sessionChanged(session);supabase.auth.onAuthStateChange((_e,s)=>sessionChanged(s));
-}
-$("login-open").addEventListener("click",()=>$("login-dialog").showModal());$("login-close").addEventListener("click",()=>$("login-dialog").close());$("search-input").addEventListener("input",renderBoards);
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-message").textContent="로그인 중...";const {error}=await supabase.auth.signInWithPassword({email:$("email-input").value.trim(),password:$("password-input").value});$("login-message").textContent=error?"로그인 실패: "+error.message:"";if(!error)$("login-dialog").close();});
-$("logout-button").addEventListener("click",async()=>{await supabase.auth.signOut();$("admin-panel").classList.add("hidden");});
-$("preview-board").addEventListener("click",preview);$("publish-board").addEventListener("click",publish);init();
+function addRow(values=[]){const body=$("bulk-rows"),tr=document.createElement("tr");const cols=[["date","date"],["label","text"],...roles.map(r=>[r.id,"text"])];tr.innerHTML=cols.map(([key,type],i)=>'<td><input type="'+type+'" data-col="'+key+'" '+(i===0?'aria-label="공연 날짜"':'')+'></td>').join("")+'<td><button type="button" class="row-remove" aria-label="행 삭제">×</button></td>';[...tr.querySelectorAll("input")].forEach((input,i)=>input.value=values[i]||"");tr.querySelector(".row-remove").addEventListener("click",()=>tr.remove());body.appendChild(tr);return tr;}
+function rowValues(tr){return [...tr.querySelectorAll("input")].map(x=>x.value.trim());}
+async function loadEditor(){try{const [w,a,r,b]=await Promise.all([supabase.from("works").select("id,title").eq("title","UNDER MOONBOW").limit(1).maybeSingle(),supabase.from("actors").select("id,name,photo_path").order("name"),supabase.from("casting_roles").select("id,name,sort_order").order("sort_order"),signedImage("background.jpg")]);if(w.error)throw w.error;if(a.error)throw a.error;if(r.error)throw r.error;workId=w.data?.id;actors=a.data||[];roles=r.data||[];bgImage=b;if(!workId)throw Error("작품 UNDER MOONBOW를 찾지 못했어요.");$("bulk-rows").innerHTML="";addRow();$("editor-message").textContent="날짜별로 배우 이름을 입력해 주세요. 엑셀에서 복사한 표도 붙여넣을 수 있어요.";}catch(e){$("editor-message").textContent="초기화 실패: "+e.message;}}
+async function compose(values){const canvas=$("board-canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,2000,1200);fit(ctx,bgImage,0,0,2000,1200);const boxes=[[848,123,251,286],[1153,123,251,286],[706,487,188,207],[924,487,188,207],[1141,487,188,207],[1358,487,188,207]];for(let i=0;i<6;i++){const name=values[i+2],actor=actors.find(a=>a.name.trim().toLowerCase()===name.toLowerCase());if(!actor)throw Error("배우 이름을 확인해 주세요: "+name);fit(ctx,await signedImage(actor.photo_path),...boxes[i]);}return await new Promise(ok=>canvas.toBlob(ok,"image/jpeg",.94));}
+async function publishAll(){const rows=[...$("bulk-rows").querySelectorAll("tr")].map(rowValues).filter(v=>v.some(Boolean));if(!rows.length){$("editor-message").textContent="입력한 날짜가 없어요.";return;}const seen=new Set();for(const v of rows){if(!v[0]||v.slice(2).length!==6||v.slice(2).some(x=>!x)){ $("editor-message").textContent="각 행에 날짜와 여섯 배역의 배우 이름을 모두 입력해 주세요.";return;}if(seen.has(v[0])){$("editor-message").textContent="같은 날짜가 중복됐어요: "+v[0];return;}seen.add(v[0]);if(v.slice(2).some(n=>!actors.some(a=>a.name.trim().toLowerCase()===n.toLowerCase()))){$("editor-message").textContent="등록되지 않은 배우 이름이 있어요. 이름을 확인해 주세요.";return;}}
+const btn=$("publish-all");btn.disabled=true;try{for(let idx=0;idx<rows.length;idx++){const v=rows[idx],date=v[0],blob=await compose(v),{error:up}=await supabase.storage.from(OUT).upload(date+".jpg",blob,{contentType:"image/jpeg",upsert:true});if(up)throw up;const old=await supabase.from("schedules").select("id").eq("work_id",workId).eq("show_date",date).maybeSingle();if(old.error)throw old.error;let sid;if(old.data){sid=old.data.id;const del=await supabase.from("schedule_cast").delete().eq("schedule_id",sid);if(del.error)throw del.error;const upd=await supabase.from("schedules").update({performance_label:v[1]||null}).eq("id",sid);if(upd.error)throw upd.error;}else{const ins=await supabase.from("schedules").insert({work_id:workId,show_date:date,performance_label:v[1]||null}).select("id").single();if(ins.error)throw ins.error;sid=ins.data.id;}const chosen=v.slice(2).map(n=>actors.find(a=>a.name.trim().toLowerCase()===n.toLowerCase()));const insCast=await supabase.from("schedule_cast").insert(chosen.map((a,i)=>({schedule_id:sid,role_id:roles[i].id,actor_id:a.id})));if(insCast.error)throw insCast.error;}$("editor-message").textContent=rows.length+"개 날짜 저장 및 공개 완료!";toast(rows.length+"개 날짜의 캐스팅 보드를 공개했어요.");await renderBoards();}catch(e){$("editor-message").textContent="저장 중 오류: "+e.message;}finally{btn.disabled=false;}}
+async function sessionChanged(session){const logged=!!session;$("login-open").classList.toggle("hidden",logged||!isAdminEntry);$("logout-button").classList.toggle("hidden",!logged||!isAdminEntry);$("admin-panel").classList.add("hidden");if(!logged||!isAdminEntry)return;const {data,error}=await supabase.rpc("is_admin");if(error){toast("관리자 권한 확인 실패");return;}if(data===true){$("admin-panel").classList.remove("hidden");await loadEditor();}else toast("관리자 권한이 없습니다.");}
+async function init(){if(!config.url||!config.anonKey||!window.supabase?.createClient){toast("Supabase 설정을 확인해 주세요.");return;}supabase=window.supabase.createClient(config.url,config.anonKey);await renderBoards();const {data:{session}}=await supabase.auth.getSession();await sessionChanged(session);supabase.auth.onAuthStateChange((_e,s)=>sessionChanged(s));}
+$("login-open").addEventListener("click",()=>$("login-dialog").showModal());$("login-close").addEventListener("click",()=>$("login-dialog").close());$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-message").textContent="로그인 중...";const {error}=await supabase.auth.signInWithPassword({email:$("email-input").value.trim(),password:$("password-input").value});$("login-message").textContent=error?"로그인 실패: "+error.message:"";if(!error)$("login-dialog").close();});$("logout-button").addEventListener("click",async()=>{await supabase.auth.signOut();$("admin-panel").classList.add("hidden");});
+$("calendar-grid").addEventListener("click",e=>{const b=e.target.closest("[data-date]");if(b)openBoard(b.dataset.date);});$("month-prev").addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-1,1);renderCalendar();});$("month-next").addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,1);renderCalendar();});$("board-dialog-close").addEventListener("click",()=>$("board-dialog").close());$("add-row").addEventListener("click",()=>addRow());$("publish-all").addEventListener("click",publishAll);$("paste-help").addEventListener("click",()=>toast("엑셀에서 날짜, 메모, 최인하, 길모현, 백경감, 이창환, 코러스1, 코러스2 순서로 복사해 첫 행 날짜 칸에 붙여넣으세요."));init();
 })();
