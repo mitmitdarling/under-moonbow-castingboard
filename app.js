@@ -33,7 +33,7 @@ async function loadEditor(){
 }
 async function preview(){
  if(!bgImage)return;const c=$("board-canvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,2000,1200);fit(ctx,bgImage,0,0,2000,1200);
- const ss=[...$("cast-selects").querySelectorAll("select")], boxes=[[910,210,245,330],[1190,210,245,330],[860,650,175,235],[1060,650,175,235],[1260,650,175,235],[1460,650,175,235]];
+ const ss=[...$("cast-selects").querySelectorAll("select")], boxes=[[848,123,251,286],[1153,123,251,286],[706,487,188,207],[924,487,188,207],[1141,487,188,207],[1358,487,188,207]];
  for(let i=0;i<Math.min(ss.length,boxes.length);i++){const actor=actors.find(a=>a.id===ss[i].value);if(actor){const im=await signedImage(actor.photo_path),b=boxes[i];fit(ctx,im,...b);}}
 }
 async function publish(){
