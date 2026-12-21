@@ -35,3 +35,11 @@ main > .toolbar{display:none!important}
 .calendar-day.has-board:hover{background:#1d2128;transform:none}
 .calendar-heading .button{color:#fff}
 @media(max-width:700px){.calendar-panel{padding:12px}.calendar-grid{gap:4px}.calendar-day{min-height:112px;padding:7px 3px 5px;gap:6px}.day-number{font-size:13px;padding-bottom:4px}.day-performances{gap:4px}.day-time{font-size:9px;padding:5px 1px;overflow-wrap:anywhere}.calendar-weekdays span{font-size:11px;padding:6px 0}}
+
+.manage-section{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.manage-section h3{font-size:16px;margin:0}
+.manage-boards{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.manage-board-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.manage-board-row span{font-size:13px;color:var(--text)}
+.manage-board-row .button{padding:6px 12px;color:#e6a0a0;border-color:#5a3538}
+.manage-board-row .button:disabled{opacity:.5}
