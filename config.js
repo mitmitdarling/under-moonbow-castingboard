@@ -7,6 +7,6 @@
   - service_role / secret key는 절대 브라우저 코드에 넣지 마세요.
 */
 window.SUPABASE_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://bapqzgsqgkoohuarwqoh.supabase.co",
+  anonKey: "sb_publishable_FlVo5c4CDcZZot75dIwHgQ_jpxIvCgL"
 };
